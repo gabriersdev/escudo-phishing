@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "update": "npm update && git add package.json && git add package-lock.json && git commit -m \"build: update deps\"",
+    "upgrade:deps": "npx npm-check-updates -i && npm install"
   },
   "dependencies": {
     "next": "16.3.5",
