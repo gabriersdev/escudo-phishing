@@ -11,6 +11,8 @@
     "upgrade:deps": "npx npm-check-updates -i && npm install"
   },
   "dependencies": {
+    "extenso": "^3.0.0",
+    "mysql2": "^3.24.4",
     "next": "16.3.5",
     "react": "19.2.8",
     "react-dom": "19.2.8"
