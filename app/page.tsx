@@ -1,36 +1,37 @@
 "use client";
 
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {renderText} from "@/libs/util";
 import Link from "next/link";
 import extenso from "extenso";
+import moment from "moment/moment";
+
+moment.locale("pt-br");
 
 export default function Home() {
   const [targetCount, setTargetCount] = useState<number>(0);
   const [count, setCount] = useState<number>(0);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const url = useRef<string>("https://www.instagram.com/escudo.ifmg");
+  const datetimeInitCount = useRef<string>(process.env.NEXT_PUBLIC_DATETIME_INIT_COUNT || "2026-09-21T00:00:00");
   
   useEffect(() => {
     async function fetchVisits() {
       try {
         const hasRegistered = localStorage.getItem("escudo-phishing-action-register");
-        
         let response;
-        if (hasRegistered === "OK") {
-          // Já acessou, apenas busca o valor
-          response = await fetch("/api/visits");
-        } else {
+        
+        // Já acessou, apenas busca o valor
+        if (hasRegistered === "OK") response = await fetch("/api/visits");
+        else {
           // Novo acesso, registra
           response = await fetch("/api/visits", {method: "POST"});
-          if (response.ok) {
-            localStorage.setItem("escudo-phishing-action-register", "OK");
-          }
+          if (response.ok) localStorage.setItem("escudo-phishing-action-register", "OK");
         }
         
         const data = await response.json();
-        if (data && typeof data.count === "number") {
-          setTargetCount(data.count);
-        }
+        if (data && typeof data.count === "number") setTargetCount(data.count);
+        //
       } catch (error) {
         console.error("Erro ao processar visitas:", error);
       } finally {
@@ -38,7 +39,7 @@ export default function Home() {
       }
     }
     
-    fetchVisits();
+    fetchVisits().then();
   }, []);
   
   useEffect(() => {
@@ -60,11 +61,8 @@ export default function Home() {
       
       setCount(currentCount);
       
-      if (percentage < 1) {
-        animationFrameId = requestAnimationFrame(animate);
-      } else {
-        setCount(targetCount);
-      }
+      if (percentage < 1) animationFrameId = requestAnimationFrame(animate);
+      else setCount(targetCount);
     };
     
     animationFrameId = requestAnimationFrame(animate);
@@ -77,20 +75,17 @@ export default function Home() {
   const countString = String(displayCount).padStart(3, "0").split("");
   
   const othersCount = Math.max(0, count - 1);
-  let subtitleText = "";
+  let subtitleText;
   
-  if (!isLoaded && count === 0) {
-    subtitleText = "Carregando...";
-  } else if (isOver10k) {
-    subtitleText = "Você e mais de dez mil pessoas também abriram este link.";
-  } else if (othersCount === 0) {
-    subtitleText = "Você foi a primeira pessoa a abrir este link.";
-  } else if (othersCount === 1) {
-    subtitleText = "Você e mais uma pessoa também abriram este link.";
-  } else {
-    // @ts-ignore
-    subtitleText = `Você e outras ${extenso(othersCount)} pessoas também abriram este link.`;
-  }
+  if (!isLoaded && count === 0) subtitleText = "Carregando...";
+  else if (isOver10k) subtitleText = "Você e mais de dez mil pessoas também abriram este link";
+  else if (othersCount === 0) subtitleText = "Você foi a primeira pessoa a abrir este link";
+  else if (othersCount === 1) subtitleText = "Você e mais uma pessoa também abriram este link";
+  // @ts-ignore
+  else subtitleText = `Você e outras ${extenso(othersCount)} pessoas também abriram este link`;
+  
+  if (count > 0) subtitleText += `, desde ${moment(datetimeInitCount.current).format("DD [de] MMMM [de] YYYY")}.`;
+  else subtitleText += `.`
   
   return (
     <div className="min-h-screen bg-[#FFDBDB] flex flex-col justify-center px-8 md:px-32 lg:px-64 py-16">
@@ -116,9 +111,24 @@ export default function Home() {
         
         <div className="flex flex-col gap-2 mt-4">
           <p className="text-discover max-w-[900px]">
-            Descubra o que é phishing, como se proteger e reconhecer ataques como esse <Link href={"#"}><b>acompanhando o projeto Escudo</b></Link>.
+            Descubra o que é phishing, como se proteger e reconhecer ataques como esse{" "}
+            <Link
+              href={url.current ?? ""}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <b>acompanhando o projeto Escudo</b>
+            </Link>.
           </p>
-          <p className="text-footer-link mt-2">{renderText("^ Este link te leva para instagram.com/escudo.ifmg")}</p>
+          
+          <p className="text-footer-link mt-2">
+            {
+              renderText(
+                "^ Este link te leva para " + (
+                  (new URL(url?.current).hostname.replace("www.", "") || "") +
+                  new URL(url?.current).pathname) || ""
+              )}
+          </p>
         </div>
       </main>
     </div>
