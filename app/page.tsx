@@ -3,7 +3,6 @@
 import {useEffect, useRef, useState} from "react";
 import {renderText} from "@/libs/util";
 import Link from "next/link";
-import extenso from "extenso";
 import moment from "moment/moment";
 
 moment.locale("pt-br");
@@ -82,7 +81,7 @@ export default function Home() {
   else if (othersCount === 0) subtitleText = "Você foi a primeira pessoa a abrir este link";
   else if (othersCount === 1) subtitleText = "Você e mais uma pessoa também abriram este link";
   // @ts-ignore
-  else subtitleText = `Você e outras ${extenso(othersCount)} pessoas também abriram este link`;
+  else subtitleText = `Você e outras pessoas abriram este link`;
   
   if (count > 0) subtitleText += `, desde ${moment(datetimeInitCount.current).format("DD [de] MMMM [de] YYYY")}.`;
   else subtitleText += `.`
