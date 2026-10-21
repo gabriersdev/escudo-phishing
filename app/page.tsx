@@ -12,7 +12,7 @@ export default function Home() {
   const [count, setCount] = useState<number>(0);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const url = useRef<string>("https://www.instagram.com/escudo.ifmg");
-  const datetimeInitCount = useRef<string>(process.env.NEXT_PUBLIC_DATETIME_INIT_COUNT || "2026-10-20T00:00:00");
+  const datetimeInitCount = useRef<string>("2026-10-20T00:00:00");
   
   useEffect(() => {
     async function fetchVisits() {
