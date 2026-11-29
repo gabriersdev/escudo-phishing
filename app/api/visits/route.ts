@@ -1,10 +1,24 @@
 import {NextResponse} from 'next/server';
 import pool from '@/libs/database';
+import moment, {Moment} from 'moment';
+
+moment.locale('pt-BR');
+
+function actionIsFinish() {
+  const datetimeFinishAction = (process.env.NEXT_PUBLIC_DATETIME_FINISH_ACTION || "2026-11-30T00:00:00");
+  return moment(datetimeFinishAction).diff(moment(), "seconds") <= 0;
+}
+
+function returnUCount() {
+  return {count: (Number(process.env.ACCESS_COUNT) || 100)};
+}
 
 export async function GET() {
   try {
-    // QUERY A SER INFORMADA: Consulta de acessos
-    // Substitua a query abaixo pela sua query real. Exemplo: 'SELECT total FROM acessos WHERE id = 1'
+    // Se ação já estiver finalizada, retorna valor fixo
+    if (actionIsFinish()) return NextResponse.json(returnUCount());
+    
+    // Consulta de acessos
     const [rows]: any = await pool.query('SELECT totalCount as count FROM visits WHERE id = 1');
     
     // Fallback caso a tabela esteja vazia
@@ -19,8 +33,10 @@ export async function GET() {
 
 export async function POST() {
   try {
-    // QUERY A SER PASSADA: Atualização com o acesso atual
-    // Substitua a query abaixo pela sua query real. Exemplo: 'UPDATE acessos SET total = total + 1 WHERE id = 1'
+    // Se ação já estiver finalizada, retorna valor fixo
+    if (actionIsFinish()) return NextResponse.json(returnUCount());
+    
+    // Atualização com o acesso atual
     await pool.query('UPDATE visits SET totalCount = totalCount + 1 WHERE id = 1');
     
     // Buscar o novo total
